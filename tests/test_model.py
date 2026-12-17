@@ -12,7 +12,7 @@ class TestModelLoading(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # Set up AWS-hosted MLflow tracking
-        mlflow_tracking_uri = os.getenv("http://3.26.48.7:5000")
+        mlflow_tracking_uri = "http://3.26.48.7:5000"
 
         if not mlflow_tracking_uri:
             raise EnvironmentError("MLFLOW_TRACKING_URI environment variable is not set")
