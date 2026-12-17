@@ -1,0 +1,21 @@
+name: CI Pipeline
+
+on: push
+
+jobs:
+  project-testing:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v7
+      - name: setup python
+        uses: actions/checkout@v7
+        with:
+          python-version: '3.14'
+      - name: install dependencies
+        run: |
+          pip install -r requirements.txt
+      - name: run pipeline
+        run: |
+          dvc repro
