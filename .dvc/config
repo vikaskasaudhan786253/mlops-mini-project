@@ -1,6 +1,4 @@
 [core]
-    remote = myremote
+    remote = dvcstore
 ['remote "dvcstore"']
-    url = s3://vikasdvcbucket
-['remote "myremote"']
-    url = C:\Users\vikas\AppData\Local\Temp\VK
+    url = s3://kasaudhan-bucket
