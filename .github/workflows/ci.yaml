@@ -38,6 +38,12 @@ jobs:
         run: |
           python scripts/promote_model.py
 
-      - name: Run flask app tests
-        if: success()
-        run: python -m unittest tests/test_flask_app.py
+      - name: Debug template files
+        run: |
+          pwd
+          ls -la flask_app/
+          find . -iname "index.html"
+          git ls-files | grep -i "index.html" || true
+
+      - name: Run Flask app tests
+        run: python -m unittest tests/test_flask_app.py -v
