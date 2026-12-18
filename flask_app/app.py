@@ -14,6 +14,7 @@ import nltk
 import string
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
+from pathlib import Path
 
 
 # Set AWS tracking URI
@@ -77,7 +78,13 @@ model_name = "my_model"
 model_version = 3
 
 
-app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "templates")
+)
 
 # load model from model registry
 def get_latest_model_version(model_name):
@@ -93,7 +100,8 @@ model_version = get_latest_model_version(model_name)
 model_uri = f'models:/{model_name}/{model_version}'
 model = mlflow.pyfunc.load_model(model_uri)
 
-vectorizer = pickle.load(open('models/vectorizer.pkl','rb'))
+with open(PROJECT_DIR / "models" / "vectorizer.pkl", "rb") as file:
+    vectorizer = pickle.load(file)
 
 @app.route('/')
 def home():

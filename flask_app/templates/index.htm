@@ -7,18 +7,23 @@
 </head>
 <body>
     <h1>Sentiment Analysis</h1>
-    <form action="/predict", method="POST">
-        <lavel>Write text:</lavel>
-        <textarea name="text" rows="10" cols="50"></textarea><br>
+
+    <form action="/predict" method="POST">
+        <label for="text">Write text:</label>
+
+        <textarea id="text" name="text" rows="10" cols="50" required></textarea>
+
+        <br>
+
         <input type="submit" value="Predict">
     </form>
 
     {% if result is not none %}
-        {% if result == 1 %}
-            <h2>Happy</h2>
-        {% else %}
-            <h2>Sad</h2>
-        {% endif %}
+    {% if result == "happiness" %}
+    <h2>Happy</h2>
+    {% elif result == "sadness" %}
+    <h2>Sad</h2>
+    {% endif %}
     {% endif %}
 </body>
 </html>
