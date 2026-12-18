@@ -1,16 +1,11 @@
 # updated app.py
 
-from flask import Flask, render_template,request
+from flask import Flask, render_template, request
 import mlflow
 import pickle
-import os
 import pandas as pd
-
 import numpy as np
-import pandas as pd
-import os
 import re
-import nltk
 import string
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
@@ -20,6 +15,7 @@ from pathlib import Path
 # Set AWS tracking URI
 mlflow.set_tracking_uri("http://3.26.48.7:5000")
 
+
 def lemmatization(text):
     """Lemmatize the text."""
     lemmatizer = WordNetLemmatizer()
@@ -27,16 +23,19 @@ def lemmatization(text):
     text = [lemmatizer.lemmatize(word) for word in text]
     return " ".join(text)
 
+
 def remove_stop_words(text):
     """Remove stop words from the text."""
     stop_words = set(stopwords.words("english"))
     text = [word for word in str(text).split() if word not in stop_words]
     return " ".join(text)
 
+
 def removing_numbers(text):
     """Remove numbers from the text."""
     text = ''.join([char for char in text if not char.isdigit()])
     return text
+
 
 def lower_case(text):
     """Convert text to lower case."""
@@ -44,23 +43,27 @@ def lower_case(text):
     text = [word.lower() for word in text]
     return " ".join(text)
 
+
 def removing_punctuations(text):
     """Remove punctuations from the text."""
     text = re.sub('[%s]' % re.escape(string.punctuation), ' ', text)
     text = text.replace('؛', "")
-    text = re.sub('\s+', ' ', text).strip()
+    text = re.sub(r'\s+', ' ', text).strip()
     return text
+
 
 def removing_urls(text):
     """Remove URLs from the text."""
     url_pattern = re.compile(r'https?://\S+|www\.\S+')
     return url_pattern.sub(r'', text)
 
+
 def remove_small_sentences(df):
     """Remove sentences with less than 3 words."""
     for i in range(len(df)):
         if len(df.text.iloc[i].split()) < 3:
             df.text.iloc[i] = np.nan
+
 
 def normalize_text(text):
     text = lower_case(text)
@@ -86,13 +89,17 @@ app = Flask(
     template_folder=str(BASE_DIR / "templates")
 )
 
+
 # load model from model registry
 def get_latest_model_version(model_name):
     client = mlflow.MlflowClient()
-    latest_version = client.get_latest_versions(model_name, stages=["Production"])
+    latest_version = client.get_latest_versions(
+        model_name, stages=["Production"])
     if not latest_version:
-        latest_version = client.get_latest_versions(model_name, stages=["None"])
+        latest_version = client.get_latest_versions(
+            model_name, stages=["None"])
     return latest_version[0].version if latest_version else None
+
 
 model_name = "my_model"
 model_version = get_latest_model_version(model_name)
@@ -103,9 +110,11 @@ model = mlflow.pyfunc.load_model(model_uri)
 with open(PROJECT_DIR / "models" / "vectorizer.pkl", "rb") as file:
     vectorizer = pickle.load(file)
 
+
 @app.route('/')
 def home():
-    return render_template('index.html',result=None)
+    return render_template('index.html', result=None)
+
 
 @app.route('/predict', methods=['POST'])
 def predict():
@@ -120,13 +129,16 @@ def predict():
 
     # Convert sparse matrix to DataFrame
     features_df = pd.DataFrame.sparse.from_spmatrix(features)
-    features_df = pd.DataFrame(features.toarray(), columns=[str(i) for i in range(features.shape[1])])
+    features_df = pd.DataFrame(
+        features.toarray(),
+        columns=[str(i) for i in range(features.shape[1])])
 
     # prediction
     result = model.predict(features_df)
 
     # show
     return render_template('index.html', result=result[0])
+
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0")

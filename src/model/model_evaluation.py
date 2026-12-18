@@ -4,12 +4,12 @@ import numpy as np
 import pandas as pd
 import pickle
 import json
-from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import (
+    accuracy_score, precision_score, recall_score, roc_auc_score
+)
 import logging
 import mlflow
 import mlflow.sklearn
-import os
-
 
 
 tracking_uri = "http://3.26.48.7:5000"
@@ -29,12 +29,15 @@ console_handler.setLevel('DEBUG')
 file_handler = logging.FileHandler('model_evaluation_errors.log')
 file_handler.setLevel('ERROR')
 
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+formatter = logging.Formatter(
+    '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
 console_handler.setFormatter(formatter)
 file_handler.setFormatter(formatter)
 
 logger.addHandler(console_handler)
 logger.addHandler(file_handler)
+
 
 def load_model(file_path: str):
     """Load the trained model from a file."""
@@ -47,8 +50,10 @@ def load_model(file_path: str):
         logger.error('File not found: %s', file_path)
         raise
     except Exception as e:
-        logger.error('Unexpected error occurred while loading the model: %s', e)
+        logger.error(
+            'Unexpected error occurred while loading the model: %s', e)
         raise
+
 
 def load_data(file_path: str) -> pd.DataFrame:
     """Load data from a CSV file."""
@@ -62,6 +67,7 @@ def load_data(file_path: str) -> pd.DataFrame:
     except Exception as e:
         logger.error('Unexpected error occurred while loading the data: %s', e)
         raise
+
 
 def evaluate_model(clf, X_test: np.ndarray, y_test: np.ndarray) -> dict:
     """Evaluate the model and return the evaluation metrics."""
@@ -100,6 +106,7 @@ def evaluate_model(clf, X_test: np.ndarray, y_test: np.ndarray) -> dict:
         logger.error('Error during model evaluation: %s', e)
         raise
 
+
 def save_metrics(metrics: dict, file_path: str) -> None:
     """Save the evaluation metrics to a JSON file."""
     try:
@@ -109,6 +116,7 @@ def save_metrics(metrics: dict, file_path: str) -> None:
     except Exception as e:
         logger.error('Error occurred while saving the metrics: %s', e)
         raise
+
 
 def save_model_info(run_id: str, model_path: str, file_path: str) -> None:
     """Save the model run ID and path to a JSON file."""
@@ -120,6 +128,7 @@ def save_model_info(run_id: str, model_path: str, file_path: str) -> None:
     except Exception as e:
         logger.error('Error occurred while saving the model info: %s', e)
         raise
+
 
 def main():
     mlflow.set_experiment("dvc-pipeline")
@@ -146,10 +155,12 @@ def main():
                     mlflow.log_param(param_name, param_value)
 
             # Log model to MLflow
-            mlflow.sklearn.log_model(clf, name = "model")
+            mlflow.sklearn.log_model(clf, name="model")
 
             # Save model info
-            save_model_info(run.info.run_id, "model", 'reports/experiment_info.json')
+            save_model_info(run.info.run_id,
+                            "model", 'reports/experiment_info.json'
+                            )
 
             # Log the metrics file to MLflow
             mlflow.log_artifact('reports/metrics.json')
@@ -159,9 +170,10 @@ def main():
 
             # Log the evaluation errors log file to MLflow
             mlflow.log_artifact('model_evaluation_errors.log')
-        except Exception as e:
+        except Exception:
             logger.exception('Failed to complete the model evaluation process')
             raise
+
 
 if __name__ == '__main__':
     main()

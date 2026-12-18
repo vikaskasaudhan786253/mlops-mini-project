@@ -1,19 +1,17 @@
 # hyperparameter tuning
-
 # Import necessary libraries
 import mlflow
 import mlflow.sklearn
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+from sklearn.metrics import (
+    accuracy_score, precision_score, recall_score, f1_score)
 import pandas as pd
 import re
 import string
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
-import numpy as np
-import os
 
 
 mlflow.set_tracking_uri("http://3.26.48.7:5000")
@@ -21,7 +19,8 @@ mlflow.set_tracking_uri("http://3.26.48.7:5000")
 
 # Load the data
 df = pd.read_csv(
-    'https://raw.githubusercontent.com/campusx-official/jupyter-masterclass/main/tweet_emotions.csv'
+    'https://raw.githubusercontent.com/campusx-official/jupyter-masterclass/'
+    'main/tweet_emotions.csv'
 ).drop(columns=['tweet_id'])
 
 

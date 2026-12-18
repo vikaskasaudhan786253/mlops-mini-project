@@ -1,5 +1,4 @@
 # feature engineering
-import numpy as np
 import pandas as pd
 import os
 from sklearn.feature_extraction.text import CountVectorizer
@@ -17,12 +16,14 @@ console_handler.setLevel('DEBUG')
 file_handler = logging.FileHandler('feature_engineering_errors.log')
 file_handler.setLevel('ERROR')
 
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+formatter = logging.Formatter(
+    '%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 console_handler.setFormatter(formatter)
 file_handler.setFormatter(formatter)
 
 logger.addHandler(console_handler)
 logger.addHandler(file_handler)
+
 
 def load_params(params_path: str) -> dict:
     """Load parameters from a YAML file."""
@@ -41,6 +42,7 @@ def load_params(params_path: str) -> dict:
         logger.error('Unexpected error: %s', e)
         raise
 
+
 def load_data(file_path: str) -> pd.DataFrame:
     """Load data from a CSV file."""
     try:
@@ -55,7 +57,10 @@ def load_data(file_path: str) -> pd.DataFrame:
         logger.error('Unexpected error occurred while loading the data: %s', e)
         raise
 
-def apply_bow(train_data: pd.DataFrame, test_data: pd.DataFrame, max_features: int) -> tuple:
+
+def apply_bow(train_data: pd.DataFrame,
+              test_data: pd.DataFrame,
+              max_features: int) -> tuple:
     """Apply Count Vectorizer to the data."""
     try:
         vectorizer = CountVectorizer(max_features=max_features)
@@ -76,13 +81,12 @@ def apply_bow(train_data: pd.DataFrame, test_data: pd.DataFrame, max_features: i
 
         pickle.dump(vectorizer, open('models/vectorizer.pkl', 'wb'))
 
-
-
         logger.debug('Bag of Words applied and data transformed')
         return train_df, test_df
     except Exception as e:
         logger.error('Error during Bag of Words transformation: %s', e)
         raise
+
 
 def save_data(df: pd.DataFrame, file_path: str) -> None:
     """Save the dataframe to a CSV file."""
@@ -94,6 +98,7 @@ def save_data(df: pd.DataFrame, file_path: str) -> None:
         logger.error('Unexpected error occurred while saving the data: %s', e)
         raise
 
+
 def main():
     try:
         params = load_params('params.yaml')
@@ -104,11 +109,15 @@ def main():
 
         train_df, test_df = apply_bow(train_data, test_data, max_features)
 
-        save_data(train_df, os.path.join("./data", "processed", "train_bow.csv"))
-        save_data(test_df, os.path.join("./data", "processed", "test_bow.csv"))
+        save_data(train_df, os.path.join(
+            "./data", "processed", "train_bow.csv"))
+        save_data(test_df, os.path.join(
+            "./data", "processed", "test_bow.csv"))
     except Exception as e:
-        logger.error('Failed to complete the feature engineering process: %s', e)
+        logger.error(
+            'Failed to complete the feature engineering process: %s', e)
         print(f"Error: {e}")
+
 
 if __name__ == '__main__':
     main()

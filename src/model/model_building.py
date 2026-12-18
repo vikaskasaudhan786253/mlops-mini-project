@@ -4,7 +4,6 @@ import numpy as np
 import pandas as pd
 import pickle
 from sklearn.linear_model import LogisticRegression
-import yaml
 import logging
 
 # logging configuration
@@ -17,12 +16,14 @@ console_handler.setLevel('DEBUG')
 file_handler = logging.FileHandler('model_building_errors.log')
 file_handler.setLevel('ERROR')
 
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+formatter = logging.Formatter(
+    '%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 console_handler.setFormatter(formatter)
 file_handler.setFormatter(formatter)
 
 logger.addHandler(console_handler)
 logger.addHandler(file_handler)
+
 
 def load_data(file_path: str) -> pd.DataFrame:
     """Load data from a CSV file."""
@@ -37,7 +38,9 @@ def load_data(file_path: str) -> pd.DataFrame:
         logger.error('Unexpected error occurred while loading the data: %s', e)
         raise
 
-def train_model(X_train: np.ndarray, y_train: np.ndarray) -> LogisticRegression:
+
+def train_model(X_train: np.ndarray,
+                y_train: np.ndarray) -> LogisticRegression:
     """Train the Logistic Regression model."""
     try:
         clf = LogisticRegression(alpha=1, solver='liblinear', l1_ratio=0)
@@ -48,6 +51,7 @@ def train_model(X_train: np.ndarray, y_train: np.ndarray) -> LogisticRegression:
         logger.error('Error during model training: %s', e)
         raise
 
+
 def save_model(model, file_path: str) -> None:
     """Save the trained model to a file."""
     try:
@@ -57,6 +61,7 @@ def save_model(model, file_path: str) -> None:
     except Exception as e:
         logger.error('Error occurred while saving the model: %s', e)
         raise
+
 
 def main():
     try:
@@ -71,6 +76,7 @@ def main():
     except Exception as e:
         logger.error('Failed to complete the model building process: %s', e)
         print(f"Error: {e}")
+
 
 if __name__ == '__main__':
     main()

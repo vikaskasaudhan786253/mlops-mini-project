@@ -20,7 +20,8 @@ console_handler.setLevel('DEBUG')
 file_handler = logging.FileHandler('transformation_errors.log')
 file_handler.setLevel('ERROR')
 
-formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+formatter = logging.Formatter(
+    '%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 console_handler.setFormatter(formatter)
 file_handler.setFormatter(formatter)
 
@@ -30,6 +31,7 @@ logger.addHandler(file_handler)
 nltk.download('wordnet')
 nltk.download('stopwords')
 
+
 def lemmatization(text):
     """Lemmatize the text."""
     lemmatizer = WordNetLemmatizer()
@@ -37,22 +39,26 @@ def lemmatization(text):
     text = [lemmatizer.lemmatize(word) for word in text]
     return " ".join(text)
 
+
 def remove_stop_words(text):
     """Remove stop words from the text."""
     stop_words = set(stopwords.words("english"))
     text = [word for word in str(text).split() if word not in stop_words]
     return " ".join(text)
 
+
 def removing_numbers(text):
     """Remove numbers from the text."""
     text = ''.join([char for char in text if not char.isdigit()])
     return text
+
 
 def lower_case(text):
     """Convert text to lower case."""
     text = text.split()
     text = [word.lower() for word in text]
     return " ".join(text)
+
 
 def removing_punctuations(text):
     """Remove punctuations from the text."""
@@ -61,16 +67,19 @@ def removing_punctuations(text):
     text = re.sub('\s+', ' ', text).strip()
     return text
 
+
 def removing_urls(text):
     """Remove URLs from the text."""
     url_pattern = re.compile(r'https?://\S+|www\.\S+')
     return url_pattern.sub(r'', text)
+
 
 def remove_small_sentences(df):
     """Remove sentences with less than 3 words."""
     for i in range(len(df)):
         if len(df.text.iloc[i].split()) < 3:
             df.text.iloc[i] = np.nan
+
 
 def normalize_text(df):
     """Normalize the text data."""
@@ -93,6 +102,7 @@ def normalize_text(df):
         logger.error('Error during text normalization: %s', e)
         raise
 
+
 def main():
     try:
         # Fetch the data from data/raw
@@ -108,13 +118,17 @@ def main():
         data_path = os.path.join("./data", "interim")
         os.makedirs(data_path, exist_ok=True)
 
-        train_processed_data.to_csv(os.path.join(data_path, "train_processed.csv"), index=False)
-        test_processed_data.to_csv(os.path.join(data_path, "test_processed.csv"), index=False)
+        train_processed_data.to_csv(
+            os.path.join(data_path, "train_processed.csv"), index=False)
+        test_processed_data.to_csv(
+            os.path.join(data_path, "test_processed.csv"), index=False)
 
         logger.debug('Processed data saved to %s', data_path)
     except Exception as e:
-        logger.error('Failed to complete the data transformation process: %s', e)
+        logger.error(
+            'Failed to complete the data transformation process: %s', e)
         print(f"Error: {e}")
+
 
 if __name__ == '__main__':
     main()

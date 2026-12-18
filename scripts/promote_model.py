@@ -1,14 +1,13 @@
-# promote model
-
-import os
 import mlflow
+
 
 def promote_model():
     # Set up AWS-hosted MLflow tracking
     mlflow_tracking_uri = "http://3.26.48.7:5000"
 
     if not mlflow_tracking_uri:
-        raise EnvironmentError("MLFLOW_TRACKING_URI environment variable is not set")
+        raise EnvironmentError(
+            "MLFLOW_TRACKING_URI environment variable is not set")
 
     mlflow.set_tracking_uri(mlflow_tracking_uri)
 
@@ -16,10 +15,13 @@ def promote_model():
 
     model_name = "my_model"
     # Get the latest version in staging
-    latest_version_staging = client.get_latest_versions(model_name, stages=["Staging"])[0].version
+    latest_version_staging = client.get_latest_versions(
+        model_name, stages=["Staging"]
+    )[0].version
 
     # Archive the current production model
-    prod_versions = client.get_latest_versions(model_name, stages=["Production"])
+    prod_versions = client.get_latest_versions(
+        model_name, stages=["Production"])
     for version in prod_versions:
         client.transition_model_version_stage(
             name=model_name,
@@ -34,6 +36,7 @@ def promote_model():
         stage="Production"
     )
     print(f"Model version {latest_version_staging} promoted to Production")
+
 
 if __name__ == "__main__":
     promote_model()

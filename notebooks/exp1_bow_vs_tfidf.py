@@ -10,21 +10,21 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
 from xgboost import XGBClassifier
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+from sklearn.metrics import (
+    accuracy_score, precision_score, recall_score, f1_score)
 import pandas as pd
 import re
 import string
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
-import numpy as np
-import os
 
 
 mlflow.set_tracking_uri("http://3.26.48.7:5000")
 
 # Load the data
 df = pd.read_csv(
-    'https://raw.githubusercontent.com/campusx-official/jupyter-masterclass/main/tweet_emotions.csv'
+    'https://raw.githubusercontent.com/campusx-official/jupyter-masterclass/'
+    'main/tweet_emotions.csv'
 ).drop(columns=['tweet_id'])
 
 df.head()
@@ -221,7 +221,9 @@ with mlflow.start_run(run_name="All Experiments") as parent_run:
                 mlflow.log_artifact(__file__)
 
                 # Print the results for verification
-                print(f"Algorithm: {algo_name}, Feature Engineering: {vec_name}")
+                print(
+                    f"Algorithm: {algo_name}, Feature Engineering: {vec_name}"
+                )
                 print(f"Accuracy: {accuracy}")
                 print(f"Precision: {precision}")
                 print(f"Recall: {recall}")
