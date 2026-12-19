@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 # Set AWS tracking URI
-mlflow.set_tracking_uri("http://3.26.48.7:5000")
+mlflow.set_tracking_uri("http://32.236.38.183:5000")
 
 
 def lemmatization(text):

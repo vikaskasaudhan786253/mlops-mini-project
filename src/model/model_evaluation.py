@@ -12,7 +12,7 @@ import mlflow
 import mlflow.sklearn
 
 
-tracking_uri = "http://3.26.48.7:5000"
+tracking_uri = "http://32.236.38.183:5000"
 
 if not tracking_uri:
     raise EnvironmentError("MLFLOW_TRACKING_URI is not set")
