@@ -2,14 +2,10 @@
 import json
 import mlflow
 import logging
+import os
 
 # Set up AWS credentials for MLflow tracking
-tracking_uri = "http://3.26.48.7:5000"
-
-if not tracking_uri:
-    raise EnvironmentError("MLFLOW_TRACKING_URI is not set")
-
-mlflow.set_tracking_uri(tracking_uri)
+mlflow.set_tracking_uri(os.environ["MLFLOW_TRACKING_URI"])
 
 # logging configuration
 logger = logging.getLogger('model_registration')

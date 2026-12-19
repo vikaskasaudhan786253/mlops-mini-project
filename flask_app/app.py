@@ -10,10 +10,10 @@ import string
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from pathlib import Path
-
+import os
 
 # Set AWS tracking URI
-mlflow.set_tracking_uri("http://32.236.38.183:5000")
+mlflow.set_tracking_uri(os.environ["MLFLOW_TRACKING_URI"])
 
 
 def lemmatization(text):

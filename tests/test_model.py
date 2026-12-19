@@ -6,6 +6,7 @@ import pandas as pd
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score, f1_score)
 import pickle
+import os
 
 
 class TestModelLoading(unittest.TestCase):
@@ -13,14 +14,7 @@ class TestModelLoading(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # Set up AWS-hosted MLflow tracking
-        mlflow_tracking_uri = "http://32.236.38.183:5000"
-
-        if not mlflow_tracking_uri:
-            raise EnvironmentError(
-                "MLFLOW_TRACKING_URI environment variable is not set"
-            )
-
-        mlflow.set_tracking_uri(mlflow_tracking_uri)
+        mlflow.set_tracking_uri(os.environ["MLFLOW_TRACKING_URI"])
 
         # Load the new model from MLflow model registry
         cls.new_model_name = "my_model"

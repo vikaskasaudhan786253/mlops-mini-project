@@ -6,14 +6,17 @@ jobs:
   project-testing:
     runs-on: ubuntu-latest
 
+    env:
+      MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+
     steps:
-      - name: checkout code
+      - name: Checkout code
         uses: actions/checkout@v7
-      - name: setup python
-        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
         with:
           python-version: '3.14'
-
 
       - name: Cache pip dependencies
         uses: actions/cache@v6
@@ -22,10 +25,12 @@ jobs:
           key: ${{ runner.os }}-pip-${{ hashFiles('flask_app/requirements.txt') }}
           restore-keys: |
             ${{ runner.os }}-pip-
-      - name: install dependencies
+
+      - name: Install dependencies
         run: |
           pip install -r flask_app/requirements.txt
-      - name: run pipeline
+
+      - name: Run pipeline
         run: |
           dvc repro
 
@@ -48,12 +53,14 @@ jobs:
       - name: Run Flask app tests
         run: python -m unittest tests/test_flask_app.py -v
 
-
       - name: Login to AWS ECR
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ap-southeast-2
         run: |
-          aws configure set aws_access_key_id ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws configure set aws_secret_access_key ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin 778031418218.dkr.ecr.ap-southeast-2.amazonaws.com
+          aws ecr get-login-password --region ap-southeast-2 | \
+            docker login --username AWS --password-stdin 778031418218.dkr.ecr.ap-southeast-2.amazonaws.com
 
       - name: Build Docker image
         run: |
@@ -67,21 +74,28 @@ jobs:
         run: |
           docker push 778031418218.dkr.ecr.ap-southeast-2.amazonaws.com/vikas_ecr:latest
 
-
       - name: Deploy to EC2
         if: success()
         uses: appleboy/ssh-action@v1.2.5
+
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ap-southeast-2
+
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
+
+          envs: MLFLOW_TRACKING_URI,AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,AWS_DEFAULT_REGION
+
           script: |
-            aws configure set aws_access_key_id ${{ secrets.AWS_ACCESS_KEY_ID }}
+            set -e
 
-            aws configure set aws_secret_access_key ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-
-            aws configure set default.region ap-southeast-2
-            aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin 778031418218.dkr.ecr.ap-southeast-2.amazonaws.com
+            aws ecr get-login-password --region ap-southeast-2 | \
+              docker login --username AWS --password-stdin 778031418218.dkr.ecr.ap-southeast-2.amazonaws.com
 
             docker pull 778031418218.dkr.ecr.ap-southeast-2.amazonaws.com/vikas_ecr:latest
 
@@ -89,4 +103,9 @@ jobs:
 
             docker rm vikas-app || true
 
-            docker run -d -p 80:5000 --name vikas-app 778031418218.dkr.ecr.ap-southeast-2.amazonaws.com/vikas_ecr:latest
+            docker run -d \
+              -p 80:5000 \
+              --name vikas-app \
+              --restart unless-stopped \
+              -e MLFLOW_TRACKING_URI="$MLFLOW_TRACKING_URI" \
+              778031418218.dkr.ecr.ap-southeast-2.amazonaws.com/vikas_ecr:latest

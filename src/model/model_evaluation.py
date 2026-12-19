@@ -10,14 +10,10 @@ from sklearn.metrics import (
 import logging
 import mlflow
 import mlflow.sklearn
+import os
+import mlflow
 
-
-tracking_uri = "http://32.236.38.183:5000"
-
-if not tracking_uri:
-    raise EnvironmentError("MLFLOW_TRACKING_URI is not set")
-
-mlflow.set_tracking_uri(tracking_uri)
+mlflow.set_tracking_uri(os.environ["MLFLOW_TRACKING_URI"])
 
 # logging configuration
 logger = logging.getLogger('model_evaluation')
