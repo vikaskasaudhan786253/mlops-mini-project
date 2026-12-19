@@ -1,42 +1,32 @@
-# Stage 1: Build stage
+# stage 1 : Build stage
+
 FROM python:3.14 AS build
 
 WORKDIR /app
 
-# Create virtual environment
-RUN python -m venv /opt/venv
-
-ENV PATH="/opt/venv/bin:$PATH"
-
-# Install dependencies
+# copy the requirements.txt file from the flask_app folder
 COPY flask_app/requirements.txt /app/
 
+# install dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application and model files
+# copy the application code and model files
 COPY flask_app/ /app/
 COPY models/vectorizer.pkl /app/models/vectorizer.pkl
 
-# Download NLTK data
-RUN python -m nltk.downloader -d /opt/nltk_data stopwords wordnet
+# download only the necessary NLTK data
+RUN python -m nltk.downloader stopwords wordnet
 
-
-# Stage 2: Final stage
+# stage 2: Final Stage
 FROM python:3.14-slim AS final
 
 WORKDIR /app
 
-ENV PATH="/opt/venv/bin:$PATH" \
-    NLTK_DATA="/opt/nltk_data"
-
-# Copy only required resources
-COPY --from=build /opt/venv /opt/venv
-COPY --from=build /opt/nltk_data /opt/nltk_data
+# copy only the necessary files from the build stage
 COPY --from=build /app /app
 
-# Verify Gunicorn installation
-RUN gunicorn --version
-
+# expose the application port
 EXPOSE 5000
 
+# set the command to run the application
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--timeout", "120", "app:app"]
