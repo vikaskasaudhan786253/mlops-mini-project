@@ -1,22 +1,32 @@
-FROM python:3.14-slim
+# stage 1 : Build stage
+
+FROM python:3.14 AS build
 
 WORKDIR /app
 
-# Install dependencies
-COPY requirements.txt .
+# copy the requirements.txt file from the flask_app folder
+COPY flask_app/requirements.txt /app/
 
-RUN python -m pip install --upgrade pip
-
+# install dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-RUN python -m nltk.downloader stopwords wordnet
-
-# Copy application files
-COPY flask_app/ /app/flask_app/
-
-# Copy model artifacts
+# copy the application code and model files
+COPY flask_app/ /app/
 COPY models/vectorizer.pkl /app/models/vectorizer.pkl
 
+# download only the necessary NLTK data
+RUN python -m nltk.downloader stopwords wordnet
+
+# stage 2: Final Stage
+FROM python:3.14-slim AS final
+
+WORKDIR /app
+
+# copy only the necessary files from the build stage
+COPY --from=build /app /app
+
+# expose the application port
 EXPOSE 5000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--timeout", "120", "flask_app.app:app"]
+# set the command to run the application
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--timeout", "120", "app:app"]
