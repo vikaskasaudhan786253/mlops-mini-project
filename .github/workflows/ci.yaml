@@ -19,12 +19,12 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          key: ${{ runner.os }}-pip-${{ hashFiles('flask_app/requirements.txt') }}
           restore-keys: |
             ${{ runner.os }}-pip-
       - name: install dependencies
         run: |
-          pip install -r requirements.txt
+          pip install -r flask_app/requirements.txt
       - name: run pipeline
         run: |
           dvc repro
@@ -88,5 +88,5 @@ jobs:
             docker stop my-app || true
 
             docker rm my-app || true
-            
+
             docker run -d -p 80:5000 --name vikas-app 778031418218.dkr.ecr.ap-southeast-2.amazonaws.com/vikas_ecr:latest
